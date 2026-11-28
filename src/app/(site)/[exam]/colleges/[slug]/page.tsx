@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Building2, Users, GitCompare } from "lucide-react";
-import { EXAM, TYPE_LABEL, examFromSlug, type Exam, type PgCollege, type UgCollege } from "@/lib/neet/meta";
-import { getCollege, getCollegeCutoffs } from "@/lib/neet/server";
+import { EXAM, TYPE_LABEL, type PgCollege, type UgCollege } from "@/lib/neet/meta";
+import { getCollege, getCollegeCutoffs, requireExam } from "@/lib/neet/server";
 import { slugify as stateSlug } from "@/lib/neet/states";
 import PageHeader from "@/components/neet/PageHeader";
 import CollegeCutoffs from "@/components/neet/CollegeCutoffs";
@@ -20,7 +20,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { exam: ex, slug } = await params;
-  const exam = examFromSlug(ex) as Exam;
+  const exam = requireExam(ex);
   const c = getCollege(exam, slug);
   if (!c) return {};
   return {
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollegePage({ params }: Props) {
   const { exam: ex, slug } = await params;
-  const exam = examFromSlug(ex) as Exam;
+  const exam = requireExam(ex);
   const e = EXAM[exam];
   const college = getCollege(exam, slug);
   if (!college) notFound();

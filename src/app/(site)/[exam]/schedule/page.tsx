@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { requireExam } from "@/lib/neet/server";
 import { CalendarDays, ExternalLink } from "lucide-react";
-import { CATEGORY_LABEL, EXAM, QUOTA_LABEL, TYPE_LABEL, examFromSlug, fmtRank, type Exam, type PgRow } from "@/lib/neet/meta";
+import { CATEGORY_LABEL, EXAM, QUOTA_LABEL, TYPE_LABEL, fmtRank, type PgRow } from "@/lib/neet/meta";
 import { SCHEDULE } from "@/lib/neet/schedule";
 import seatMatrix from "@/data/neet/ug-seat-matrix.json";
 import pgRows from "@/data/neet/pg-cutoffs.json";
@@ -9,7 +10,7 @@ import PageHeader from "@/components/neet/PageHeader";
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = EXAM[examFromSlug((await params).exam) as Exam];
+  const e = EXAM[requireExam((await params).exam)];
   return {
     title: `${e.label} Counselling Schedule 2026 & Seat Matrix | Hello Doctor`,
     description: `Official MCC ${e.label} 2026 round-wise counselling dates and seat distribution by state, college type, quota and category.`,
@@ -47,7 +48,7 @@ function SeatTable({ title, data, label, cols }: { title: string; data: Counts; 
 }
 
 export default async function SchedulePage({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   const s = SCHEDULE[exam];
 

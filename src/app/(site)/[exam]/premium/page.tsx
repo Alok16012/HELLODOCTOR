@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { requireExam } from "@/lib/neet/server";
 import { CheckCircle2, Crown, Phone, UserCheck, ListOrdered, FileCheck, CalendarClock, MessageCircle, MapPinned } from "lucide-react";
-import { EXAM, examFromSlug, type Exam } from "@/lib/neet/meta";
+import { EXAM } from "@/lib/neet/meta";
 import PageHeader from "@/components/neet/PageHeader";
 import EnquiryButton from "@/components/neet/EnquiryButton";
 
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = EXAM[examFromSlug((await params).exam) as Exam];
+  const e = EXAM[requireExam((await params).exam)];
   return {
     title: `${e.label} Premium Counselling — Dedicated Expert Guidance | Hello Doctor`,
     description: `One-to-one ${e.label} counselling with a dedicated senior counsellor: rank analysis, college list, AIQ + state choice filling, documents and reporting support.`,
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PremiumPage({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   const features = exam === "ug"
     ? [

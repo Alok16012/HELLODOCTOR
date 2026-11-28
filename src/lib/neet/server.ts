@@ -1,8 +1,9 @@
+import { notFound } from "next/navigation";
 import ugColleges from "@/data/neet/ug-colleges.json";
 import pgColleges from "@/data/neet/pg-colleges.json";
 import ugRows from "@/data/neet/ug-cutoffs.json";
 import pgRows from "@/data/neet/pg-cutoffs.json";
-import { toCutoff, type Cutoff, type Exam, type PgCollege, type PgRow, type UgCollege, type UgRow } from "./meta";
+import { examFromSlug, toCutoff, type Cutoff, type Exam, type PgCollege, type PgRow, type UgCollege, type UgRow } from "./meta";
 
 export function getColleges(exam: Exam): (UgCollege | PgCollege)[] {
   return (exam === "ug" ? ugColleges : pgColleges) as (UgCollege | PgCollege)[];
@@ -53,4 +54,11 @@ export function getDirectory(exam: Exam) {
     }
     return { college, headline };
   });
+}
+
+/** The exam for a `[exam]` route param, or a 404 for anything but neet-ug / neet-pg. */
+export function requireExam(slug: string): Exam {
+  const exam = examFromSlug(slug);
+  if (!exam) notFound();
+  return exam;
 }

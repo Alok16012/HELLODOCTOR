@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { EXAM, examFromSlug, type Exam } from "@/lib/neet/meta";
+import { requireExam } from "@/lib/neet/server";
+import { EXAM } from "@/lib/neet/meta";
 import PageHeader from "@/components/neet/PageHeader";
 import ChoiceFilling from "@/components/neet/ChoiceFilling";
 
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = EXAM[examFromSlug((await params).exam) as Exam];
+  const e = EXAM[requireExam((await params).exam)];
   return {
     title: `${e.label} Choice Filling Advisor — Ordered College List for Your Rank | Hello Doctor`,
     description: `Build a ${e.label} MCC choice list for your All India Rank: dream, risky, moderate and safe ${e.courses} options from official closing ranks.`,
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ChoiceFillingPage({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   return (
     <>

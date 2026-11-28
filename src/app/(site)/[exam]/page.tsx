@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { requireExam } from "@/lib/neet/server";
 import {
   Building2, BarChart3, GitCompare, ListChecks, CalendarDays, Crown, ArrowRight, Phone, MapPin, Landmark, Hospital, GraduationCap, CheckCircle2,
 } from "lucide-react";
-import { EXAM, examFromSlug, type Exam } from "@/lib/neet/meta";
+import { EXAM, type Exam } from "@/lib/neet/meta";
 import { getStates } from "@/lib/neet/states";
 import EnquiryButton from "@/components/neet/EnquiryButton";
 import StatePicker from "@/components/neet/StatePicker";
@@ -12,7 +13,7 @@ import Reveal from "@/components/Reveal";
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   return {
     title: `${e.label} Counselling 2026 — State-wise Process, Colleges, Fees & Cut-offs | Hello Doctor`,
@@ -38,7 +39,7 @@ const FAQ: Record<Exam, { q: string; a: string }[]> = {
 };
 
 export default async function ExamHub({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   const slug = e.slug;
   const states = getStates(exam);

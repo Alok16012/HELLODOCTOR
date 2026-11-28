@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { EXAM, examFromSlug, type Exam } from "@/lib/neet/meta";
+import { requireExam } from "@/lib/neet/server";
+import { EXAM } from "@/lib/neet/meta";
 import PageHeader from "@/components/neet/PageHeader";
 import CutoffExplorer from "@/components/neet/CutoffExplorer";
 
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = EXAM[examFromSlug((await params).exam) as Exam];
+  const e = EXAM[requireExam((await params).exam)];
   return {
     title: `${e.label} Cut-off ${e.years[0]} — Final & Round-wise Closing Ranks | Hello Doctor`,
     description: `${e.label} final and round-wise opening and closing ranks for ${e.courses} by quota, category and state, ${e.years[e.years.length - 1]}–${e.years[0]}, from official MCC results.`,
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CutoffsPage({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   return (
     <>

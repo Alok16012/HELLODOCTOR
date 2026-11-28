@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { EXAM, examFromSlug, type Exam } from "@/lib/neet/meta";
-import { getDirectory } from "@/lib/neet/server";
+import { EXAM } from "@/lib/neet/meta";
+import { getDirectory, requireExam } from "@/lib/neet/server";
 import PageHeader from "@/components/neet/PageHeader";
 import CollegeDirectory from "@/components/neet/CollegeDirectory";
 
 type Props = { params: Promise<{ exam: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = EXAM[examFromSlug((await params).exam) as Exam];
+  const e = EXAM[requireExam((await params).exam)];
   return {
     title: `${e.label} College Info — ${e.courses} Colleges, Seats & Closing Ranks | Hello Doctor`,
     description: `Browse ${e.label} colleges with state, type, MCC seats and round-wise closing ranks from official MCC results.`,
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CollegesPage({ params }: Props) {
-  const exam = examFromSlug((await params).exam) as Exam;
+  const exam = requireExam((await params).exam);
   const e = EXAM[exam];
   return (
     <>

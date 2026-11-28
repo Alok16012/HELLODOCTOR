@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { requireExam } from "@/lib/neet/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ClipboardList, Building2, IndianRupee, BarChart3, FileCheck2, HelpCircle, ShieldCheck, Landmark, Phone, Crown, ChevronRight, CheckCircle2, Scale,
 } from "lucide-react";
-import { EXAM, EXAM_SLUGS, examFromSlug, fmtRank, type Exam } from "@/lib/neet/meta";
+import { EXAM, EXAM_SLUGS, examFromSlug, fmtRank } from "@/lib/neet/meta";
 import { getStatePage, getStates, type PgCollegeSummary } from "@/lib/neet/states";
 import { documents, eligibility, faqs, processSteps } from "@/lib/neet/stateGuide";
 import SectionTabs from "@/components/neet/SectionTabs";
@@ -21,7 +22,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { exam: ex, state } = await params;
-  const exam = examFromSlug(ex) as Exam;
+  const exam = requireExam(ex);
   const page = getStatePage(exam, state);
   if (!page) return {};
   const e = EXAM[exam];
@@ -48,7 +49,7 @@ function SectionTitle({ icon: Icon, title, sub }: { icon: typeof Building2; titl
 
 export default async function StatePage({ params }: Props) {
   const { exam: ex, state } = await params;
-  const exam = examFromSlug(ex) as Exam;
+  const exam = requireExam(ex);
   const page = getStatePage(exam, state);
   if (!page) notFound();
   const e = EXAM[exam];
