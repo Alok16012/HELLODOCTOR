@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, Building2, Users, GitCompare, TrendingUp } from "lucide-react";
+import { MapPin, Building2, Users, GitCompare } from "lucide-react";
 import { EXAM, TYPE_LABEL, examFromSlug, type Exam, type PgCollege, type UgCollege } from "@/lib/neet/meta";
 import { getCollege, getCollegeCutoffs } from "@/lib/neet/server";
+import { slugify as stateSlug } from "@/lib/neet/states";
 import PageHeader from "@/components/neet/PageHeader";
 import CollegeCutoffs from "@/components/neet/CollegeCutoffs";
 import EnquiryButton from "@/components/neet/EnquiryButton";
@@ -52,7 +53,10 @@ export default async function CollegePage({ params }: Props) {
         slug={e.slug}
         title={college.name}
         subtitle={`${e.label} round-wise cut-offs from official MCC allotment results${ug?.code ? ` · MCC institute code ${ug.code}` : ""}`}
-        crumbs={[{ href: `/${e.slug}/colleges`, label: "College Info" }, { href: `/${e.slug}/colleges/${slug}`, label: college.name }]}
+        crumbs={[
+          college.state ? { href: `/${e.slug}/states/${stateSlug(college.state)}`, label: college.state } : { href: `/${e.slug}/colleges`, label: "College Info" },
+          { href: `/${e.slug}/colleges/${slug}`, label: college.name },
+        ]}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">
@@ -74,11 +78,13 @@ export default async function CollegePage({ params }: Props) {
         </div>
         <aside className="space-y-4">
           <div className="bg-blue-600 text-white rounded-2xl p-5">
-            <h3 className="font-bold text-lg mb-1">Can you get this college?</h3>
-            <p className="text-sm text-blue-100 mb-4">Check your chances with your AIR, category and quota.</p>
-            <Link href={`/predictor?exam=${exam}`} className="flex items-center justify-center gap-2 bg-white text-blue-700 font-bold rounded-xl py-2.5 mb-2">
-              <TrendingUp className="w-4 h-4" /> College Predictor
-            </Link>
+            <h3 className="font-bold text-lg mb-1">{college.state ? `${college.state} counselling` : "Plan your choices"}</h3>
+            <p className="text-sm text-blue-100 mb-4">{college.state ? `Process, all ${college.state} colleges, cut-offs and documents.` : "Compare this college's cut-offs with others."}</p>
+            {college.state && (
+              <Link href={`/${e.slug}/states/${stateSlug(college.state)}`} className="flex items-center justify-center gap-2 bg-white text-blue-700 font-bold rounded-xl py-2.5 mb-2 hover:bg-blue-50 transition-colors">
+                <MapPin className="w-4 h-4" /> {college.state} State Guide
+              </Link>
+            )}
             <Link href={`/${e.slug}/compare?c=${college.id}`} className="flex items-center justify-center gap-2 border border-white/40 font-bold rounded-xl py-2.5">
               <GitCompare className="w-4 h-4" /> Compare with others
             </Link>

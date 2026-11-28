@@ -1,18 +1,20 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import EnquiryModal from "@/components/EnquiryModal";
 import { Menu, X, Phone, Mail, MessageSquare, TrendingUp, Briefcase, GraduationCap, Handshake, ChevronRight } from "lucide-react";
 
+// Each link gets its own colour when active (the client wanted clear, colourful feedback).
 const navLinks = [
-  { label: "NEET UG", href: "/neet-ug" },
-  { label: "NEET PG", href: "/neet-pg" },
-  { label: "Colleges", href: "/colleges" },
-  { label: "Streams", href: "/streams" },
-  { label: "Blog", href: "/blog" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "NEET UG", href: "/neet-ug", active: "bg-green-600 text-white shadow-md shadow-green-600/30" },
+  { label: "NEET PG", href: "/neet-pg", active: "bg-blue-700 text-white shadow-md shadow-blue-700/30" },
+  { label: "Colleges", href: "/colleges", active: "bg-orange-500 text-white shadow-md shadow-orange-500/30" },
+  { label: "Streams", href: "/streams", active: "bg-blue-600 text-white shadow-md shadow-blue-600/30" },
+  { label: "Blog", href: "/blog", active: "bg-blue-600 text-white shadow-md shadow-blue-600/30" },
+  { label: "About", href: "/about", active: "bg-blue-600 text-white shadow-md shadow-blue-600/30" },
+  { label: "Contact", href: "/contact", active: "bg-blue-600 text-white shadow-md shadow-blue-600/30" },
 ];
 
 const loginOptions = [
@@ -25,6 +27,14 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const pathname = usePathname();
+  // Highlight a link the moment it's clicked, before the next page has loaded.
+  // It only counts while we're still on the page it was clicked from.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
+  const pending = clicked && clicked.from === pathname ? clicked.href : null;
+  const setPending = (href: string) => setClicked({ href, from: pathname });
+  const isActive = (href: string) =>
+    pending ? pending === href : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>
@@ -61,12 +71,16 @@ export default function Navbar() {
             </Link>
 
             {/* Desktop Links */}
-            <div className="hidden xl:flex items-center gap-5">
+            <div className="hidden xl:flex items-center gap-1.5">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="text-sm text-gray-600 hover:text-blue-600 font-medium transition-colors whitespace-nowrap"
+                  onClick={() => setPending(link.href)}
+                  aria-current={isActive(link.href) ? "page" : undefined}
+                  className={`text-sm font-semibold whitespace-nowrap px-3.5 py-2 rounded-full transition-all duration-300 active:scale-95 ${
+                    isActive(link.href) ? link.active : "text-gray-600 hover:text-blue-700 hover:bg-blue-50"
+                  }`}
                 >
                   {link.label}
                 </Link>
@@ -77,10 +91,11 @@ export default function Navbar() {
             <div className="hidden xl:flex items-center gap-3">
               <Link
                 href="/predictor"
-                className="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-lg shadow-md shadow-red-200 transition-colors text-sm flex items-center gap-1.5"
+                onClick={() => setPending("/predictor")}
+                className={`bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-lg shadow-md shadow-red-200 transition-all active:scale-95 text-sm flex items-center gap-1.5 ${isActive("/predictor") ? "ring-4 ring-red-200" : ""}`}
               >
                 <TrendingUp className="w-4 h-4" />
-                NEET Predictor
+                College Predictor
               </Link>
               <button
                 type="button"
@@ -112,13 +127,15 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isOpen && (
-        <div className="xl:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-3">
+        <div className="fade-enter xl:hidden bg-white border-t border-gray-100 px-4 py-4 space-y-1.5">
           {navLinks.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="block text-sm text-gray-700 hover:text-blue-600 font-medium py-2"
-              onClick={() => setIsOpen(false)}
+              className={`block text-sm font-semibold py-2.5 px-4 rounded-xl transition-colors ${
+                isActive(link.href) ? link.active : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+              }`}
+              onClick={() => { setPending(link.href); setIsOpen(false); }}
             >
               {link.label}
             </Link>
@@ -130,7 +147,7 @@ export default function Navbar() {
               onClick={() => setIsOpen(false)}
             >
               <TrendingUp className="w-4 h-4" />
-              NEET Predictor
+              College Predictor
             </Link>
             <button
               type="button"
